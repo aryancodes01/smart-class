@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Classes - Education Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card-hover { 
+            transition: all 0.3s ease; 
+            position: relative;
+            overflow: hidden;
+        }
+        .card-hover:hover { 
+            transform: translateY(-5px) scale(1.02); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15); 
+        }
+        .card-hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .card-hover:hover::before {
+            left: 100%;
+        }
+        
+        .btn-hover {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .btn-hover::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .btn-hover:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .gradient-hover {
+            background-size: 200% 200%;
+            transition: all 0.3s ease;
+        }
+        .gradient-hover:hover {
+            background-position: right center;
+            transform: scale(1.05);
+        }
+        
+        .pulse-hover:hover {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .glow-hover {
+            transition: all 0.3s ease;
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+        }
+        
+        /* Responsive improvements */
+        @media (max-width: 640px) {
+            .card-hover:hover {
+                transform: translateY(-2px) scale(1.01);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 min-h-screen transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-lg transition-colors duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">📚</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Smart Classes</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition-colors" title="Toggle Dark Mode">
+                        <svg id="darkModeIcon" class="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                    <div id="userInfo" class="hidden items-center space-x-4">
+                        <span id="welcomeText" class="text-gray-600 dark:text-gray-300"></span>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="container mx-auto px-4 sm:px-6 py-8 sm:py-12 min-h-screen flex items-center justify-center">
+        <div class="w-full max-w-md mx-auto bg-white rounded-xl shadow-2xl p-6 sm:p-8 card-hover">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h2>
+                <p class="text-gray-600">Choose your portal to continue</p>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+                <button onclick="showLoginForm('student')" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-4 px-6 rounded-xl font-semibold btn-hover glow-hover shadow-lg">
+                    <div class="flex items-center justify-center space-x-2">
+                        <span>🎓</span>
+                        <span>Student Portal</span>
+                    </div>
+                </button>
+                <button onclick="showLoginForm('teacher')" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white py-4 px-6 rounded-xl font-semibold btn-hover glow-hover shadow-lg">
+                    <div class="flex items-center justify-center space-x-2">
+                        <span>👨‍🏫</span>
+                        <span>Teacher Portal</span>
+                    </div>
+                </button>
+            </div>
+
+            <div id="loginForm" class="hidden">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Username</label>
+                        <input type="text" id="username" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter your username">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Password</label>
+                        <input type="password" id="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter your password">
+                    </div>
+                    <div id="studentFields" class="hidden space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Class</label>
+                            <select id="studentClass" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Select your class</option>
+                                <option value="Grade 9A">Grade 9A</option>
+                                <option value="Grade 9B">Grade 9B</option>
+                                <option value="Grade 10A">Grade 10A</option>
+                                <option value="Grade 10B">Grade 10B</option>
+                                <option value="Grade 11A">Grade 11A</option>
+                                <option value="Grade 11B">Grade 11B</option>
+                                <option value="Grade 12A">Grade 12A</option>
+                                <option value="Grade 12B">Grade 12B</option>
+                            </select>
+                        </div>
+
+                    </div>
+                    <div id="teacherFields" class="hidden space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Subject Specialization</label>
+                            <select id="teacherSubject" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                <option value="">Select your subject</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="Biology">Biology</option>
+                                <option value="English">English</option>
+                                <option value="History">History</option>
+                                <option value="Computer Science">Computer Science</option>
+                            </select>
+                        </div>
+
+                    </div>
+                    <button onclick="login()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-3 px-6 rounded-xl font-bold text-lg shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                        </svg>
+                        <span>Enter Portal</span>
+                    </button>
+                </div>
+                <p class="text-sm text-gray-500 mt-4 text-center">Demo: Use any username/password to login</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="hidden container mx-auto px-6 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Student Dashboard</h2>
+            <p class="text-gray-600">Welcome to your learning portal</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-xl shadow-lg mb-6 overflow-hidden">
+            <div class="flex flex-wrap border-b overflow-x-auto">
+                <button onclick="showStudentTab('overview')" class="student-tab px-3 sm:px-6 py-3 sm:py-4 font-medium text-blue-600 border-b-2 border-blue-600 whitespace-nowrap btn-hover text-sm sm:text-base">📊 Overview</button>
+                <button onclick="showStudentTab('attendance')" class="student-tab px-3 sm:px-6 py-3 sm:py-4 font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 whitespace-nowrap btn-hover text-sm sm:text-base">📅 Attendance</button>
+                <button onclick="showStudentTab('fees')" class="student-tab px-3 sm:px-6 py-3 sm:py-4 font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 whitespace-nowrap btn-hover text-sm sm:text-base">💰 Fees</button>
+                <button onclick="showStudentTab('subjects')" class="student-tab px-3 sm:px-6 py-3 sm:py-4 font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 whitespace-nowrap btn-hover text-sm sm:text-base">📚 Subjects</button>
+                <button onclick="showStudentTab('calendar')" class="student-tab px-3 sm:px-6 py-3 sm:py-4 font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 whitespace-nowrap btn-hover text-sm sm:text-base">🗓️ Calendar</button>
+                <button onclick="showStudentTab('timetable')" class="student-tab px-3 sm:px-6 py-3 sm:py-4 font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 whitespace-nowrap btn-hover text-sm sm:text-base">⏰ Timetable</button>
+                <button onclick="showStudentTab('papers')" class="student-tab px-3 sm:px-6 py-3 sm:py-4 font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 whitespace-nowrap btn-hover text-sm sm:text-base">📄 Papers</button>
+                <button onclick="showStudentTab('meeting')" class="student-tab px-3 sm:px-6 py-3 sm:py-4 font-medium text-gray-500 hover:text-blue-600 hover:bg-blue-50 whitespace-nowrap btn-hover text-sm sm:text-base">🎥 Meetings</button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="student-overview" class="student-content p-4 sm:p-6">
+                <!-- Student Info Card -->
+                <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white p-6 rounded-xl shadow-lg mb-8 transform hover:scale-105 transition-all duration-300">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">Student Information</h3>
+                            <div class="space-y-1">
+                                <p class="text-indigo-100">Class: <span id="displayClass" class="font-semibold text-white">Grade 10A</span></p>
+                                <p class="text-indigo-100">Student ID: <span class="font-semibold text-white">STU2024001</span></p>
+                                <p class="text-indigo-100">Status: <span class="font-semibold text-white">Active</span></p>
+                            </div>
+                        </div>
+                        <div class="mt-4 sm:mt-0">
+                            <div class="bg-white bg-opacity-20 rounded-lg p-3 text-center">
+                                <p class="text-sm text-indigo-100">Academic Year</p>
+                                <p class="text-lg font-bold">2023-24</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-blue-500 to-cyan-600 text-white p-6 rounded-xl shadow-lg transform hover:scale-105 hover:shadow-xl transition-all duration-300 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-2">Attendance</h3>
+                                <p class="text-3xl font-bold">92%</p>
+                            </div>
+                            <div class="text-4xl opacity-80">📊</div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-6 rounded-xl shadow-lg transform hover:scale-105 hover:shadow-xl transition-all duration-300 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-2">Fees Status</h3>
+                                <p class="text-lg font-bold">Paid</p>
+                            </div>
+                            <div class="text-4xl opacity-80">💳</div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-violet-500 to-purple-600 text-white p-6 rounded-xl shadow-lg transform hover:scale-105 hover:shadow-xl transition-all duration-300 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-2">Subjects</h3>
+                                <p class="text-3xl font-bold">6</p>
+                            </div>
+                            <div class="text-4xl opacity-80">📚</div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-500 to-red-500 text-white p-6 rounded-xl shadow-lg transform hover:scale-105 hover:shadow-xl transition-all duration-300 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-2">Avg Grade</h3>
+                                <p class="text-3xl font-bold">A-</p>
+                            </div>
+                            <div class="text-4xl opacity-80">🏆</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-6 transition-colors duration-300">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Recent Activity</h3>
+                        <div class="space-y-3">
+                            <div class="border-l-4 border-blue-500 pl-4">
+                                <p class="font-medium text-gray-800 dark:text-white">Submitted Math Assignment</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">2 hours ago</p>
+                            </div>
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <p class="font-medium text-gray-800 dark:text-white">Attended Physics Class</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Today, 10:00 AM</p>
+                            </div>
+                            <div class="border-l-4 border-purple-500 pl-4">
+                                <p class="font-medium text-gray-800 dark:text-white">Downloaded Chemistry Notes</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Yesterday, 3:30 PM</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-6 transition-colors duration-300">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Recent Announcements</h3>
+                        <div class="space-y-3">
+                            <div class="border-l-4 border-blue-500 pl-4">
+                                <p class="font-medium text-gray-800 dark:text-white">Mid-term exams scheduled</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Starting from March 15th</p>
+                            </div>
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <p class="font-medium text-gray-800 dark:text-white">New assignment uploaded</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Mathematics - Due March 10th</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-6 transition-colors duration-300">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Upcoming Events</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-800 dark:text-white">Science Fair</span>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Mar 20</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-800 dark:text-white">Sports Day</span>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Mar 25</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-800 dark:text-white">Parent Meeting</span>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Mar 28</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Tab -->
+            <div id="student-attendance" class="student-content hidden p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Attendance Summary</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span>Mathematics</span>
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">95%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Physics</span>
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">88%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Chemistry</span>
+                                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">78%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>English</span>
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">92%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Recent Attendance</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span>Today - Mathematics</span>
+                                <span class="text-green-600 font-medium">Present</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Yesterday - Physics</span>
+                                <span class="text-green-600 font-medium">Present</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Mar 5 - Chemistry</span>
+                                <span class="text-red-600 font-medium">Absent</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fees Tab -->
+            <div id="student-fees" class="student-content hidden p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Fee Structure</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span>Tuition Fee</span>
+                                <span class="font-medium">$2,500</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Lab Fee</span>
+                                <span class="font-medium">$300</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Library Fee</span>
+                                <span class="font-medium">$150</span>
+                            </div>
+                            <div class="border-t pt-4 flex justify-between items-center font-bold">
+                                <span>Total</span>
+                                <span>$2,950</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Payment History</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">Semester 1</p>
+                                    <p class="text-sm text-gray-600">Jan 2024</p>
+                                </div>
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Paid</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">Semester 2</p>
+                                    <p class="text-sm text-gray-600">Mar 2024</p>
+                                </div>
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Paid</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects Tab -->
+            <div id="student-subjects" class="student-content hidden p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white border rounded-lg p-6 card-hover">
+                        <h3 class="text-xl font-semibold mb-3">Mathematics</h3>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span>Progress:</span>
+                                <span class="font-medium">75%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-600 h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        <button onclick="showSyllabus('Mathematics')" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
+                            View Syllabus
+                        </button>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6 card-hover">
+                        <h3 class="text-xl font-semibold mb-3">Physics</h3>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span>Progress:</span>
+                                <span class="font-medium">68%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-600 h-2 rounded-full" style="width: 68%"></div>
+                            </div>
+                        </div>
+                        <button onclick="showSyllabus('Physics')" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors">
+                            View Syllabus
+                        </button>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6 card-hover">
+                        <h3 class="text-xl font-semibold mb-3">Chemistry</h3>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span>Progress:</span>
+                                <span class="font-medium">82%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-purple-600 h-2 rounded-full" style="width: 82%"></div>
+                            </div>
+                        </div>
+                        <button onclick="showSyllabus('Chemistry')" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                            View Syllabus
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Tab -->
+            <div id="student-calendar" class="student-content hidden p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Academic Calendar</h3>
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-blue-500 pl-4">
+                                <p class="font-medium">Mid-term Exams</p>
+                                <p class="text-sm text-gray-600">March 15-22, 2024</p>
+                            </div>
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <p class="font-medium">Spring Break</p>
+                                <p class="text-sm text-gray-600">March 25-29, 2024</p>
+                            </div>
+                            <div class="border-l-4 border-purple-500 pl-4">
+                                <p class="font-medium">Final Exams</p>
+                                <p class="text-sm text-gray-600">May 10-17, 2024</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Holidays</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span>Independence Day</span>
+                                <span class="text-sm text-gray-600">July 4</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Labor Day</span>
+                                <span class="text-sm text-gray-600">Sep 2</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Thanksgiving</span>
+                                <span class="text-sm text-gray-600">Nov 28</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timetable Tab -->
+            <div id="student-timetable" class="student-content hidden p-6">
+                <div class="bg-white border rounded-lg overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monday</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tuesday</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Wednesday</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thursday</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Friday</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 font-medium">9:00-10:00</td>
+                                <td class="px-6 py-4">Mathematics</td>
+                                <td class="px-6 py-4">Physics</td>
+                                <td class="px-6 py-4">Chemistry</td>
+                                <td class="px-6 py-4">English</td>
+                                <td class="px-6 py-4">Biology</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-medium">10:00-11:00</td>
+                                <td class="px-6 py-4">Physics</td>
+                                <td class="px-6 py-4">Chemistry</td>
+                                <td class="px-6 py-4">Mathematics</td>
+                                <td class="px-6 py-4">Biology</td>
+                                <td class="px-6 py-4">English</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-medium">11:00-12:00</td>
+                                <td class="px-6 py-4">English</td>
+                                <td class="px-6 py-4">Mathematics</td>
+                                <td class="px-6 py-4">Physics</td>
+                                <td class="px-6 py-4">Chemistry</td>
+                                <td class="px-6 py-4">Computer Science</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Previous Papers Tab -->
+            <div id="student-papers" class="student-content hidden p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white border rounded-lg p-6 card-hover">
+                        <h3 class="text-lg font-semibold mb-3">Mathematics 2023</h3>
+                        <p class="text-gray-600 mb-4">Final Exam Paper</p>
+                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
+                            Download PDF
+                        </button>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6 card-hover">
+                        <h3 class="text-lg font-semibold mb-3">Physics 2023</h3>
+                        <p class="text-gray-600 mb-4">Mid-term Paper</p>
+                        <button class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors">
+                            Download PDF
+                        </button>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6 card-hover">
+                        <h3 class="text-lg font-semibold mb-3">Chemistry 2023</h3>
+                        <p class="text-gray-600 mb-4">Final Exam Paper</p>
+                        <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                            Download PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meeting Tab -->
+            <div id="student-meeting" class="student-content hidden p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Upcoming Meetings</h3>
+                        <div class="space-y-4">
+                            <div class="border rounded-lg p-4">
+                                <h4 class="font-medium">Parent-Teacher Conference</h4>
+                                <p class="text-sm text-gray-600">March 15, 2024 - 2:00 PM</p>
+                                <button class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                    Join Meeting
+                                </button>
+                            </div>
+                            <div class="border rounded-lg p-4">
+                                <h4 class="font-medium">Study Group - Mathematics</h4>
+                                <p class="text-sm text-gray-600">March 18, 2024 - 4:00 PM</p>
+                                <button class="mt-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                    Join Meeting
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Schedule Meeting</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Meeting Title</label>
+                                <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter meeting title">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Date & Time</label>
+                                <input type="datetime-local" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                Schedule Meeting
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Dashboard -->
+    <div id="teacherDashboard" class="hidden container mx-auto px-6 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Teacher Dashboard</h2>
+            <p class="text-gray-600">Manage your classes and students</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-lg shadow-lg mb-6">
+            <div class="flex flex-wrap border-b">
+                <button onclick="showTeacherTab('overview')" class="teacher-tab px-6 py-4 font-medium text-green-600 border-b-2 border-green-600">Overview</button>
+                <button onclick="showTeacherTab('students')" class="teacher-tab px-6 py-4 font-medium text-gray-500 hover:text-green-600">Student List</button>
+                <button onclick="showTeacherTab('attendance')" class="teacher-tab px-6 py-4 font-medium text-gray-500 hover:text-green-600">Attendance</button>
+                <button onclick="showTeacherTab('performance')" class="teacher-tab px-6 py-4 font-medium text-gray-500 hover:text-green-600">Performance</button>
+                <button onclick="showTeacherTab('meetings')" class="teacher-tab px-6 py-4 font-medium text-gray-500 hover:text-green-600">Meetings</button>
+            </div>
+
+            <!-- Teacher Overview -->
+            <div id="teacher-overview" class="teacher-content p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-2">Total Students</h3>
+                        <p class="text-3xl font-bold">156</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-2">Classes Today</h3>
+                        <p class="text-3xl font-bold">5</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-6 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-2">Avg Attendance</h3>
+                        <p class="text-3xl font-bold">89%</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-6 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-2">Assignments</h3>
+                        <p class="text-3xl font-bold">12</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Today's Schedule</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center border-l-4 border-green-500 pl-4">
+                                <div>
+                                    <p class="font-medium">Mathematics - Grade 10A</p>
+                                    <p class="text-sm text-gray-600">9:00 AM - 10:00 AM</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center border-l-4 border-blue-500 pl-4">
+                                <div>
+                                    <p class="font-medium">Physics - Grade 11B</p>
+                                    <p class="text-sm text-gray-600">11:00 AM - 12:00 PM</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Recent Activities</h3>
+                        <div class="space-y-3">
+                            <div class="border-l-4 border-purple-500 pl-4">
+                                <p class="font-medium">Assignment graded</p>
+                                <p class="text-sm text-gray-600">Mathematics Quiz - 25 students</p>
+                            </div>
+                            <div class="border-l-4 border-orange-500 pl-4">
+                                <p class="font-medium">Attendance marked</p>
+                                <p class="text-sm text-gray-600">Physics Class - 30 students</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student List -->
+            <div id="teacher-students" class="teacher-content hidden p-6">
+                <div class="bg-white border rounded-lg overflow-hidden">
+                    <div class="p-4 border-b">
+                        <h3 class="text-xl font-semibold">Student List - Grade 10A</h3>
+                    </div>
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Attendance</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Grade</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4">STU001</td>
+                                <td class="px-6 py-4 font-medium">John Smith</td>
+                                <td class="px-6 py-4">john.smith@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">95%</span>
+                                </td>
+                                <td class="px-6 py-4">A-</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU002</td>
+                                <td class="px-6 py-4 font-medium">Emma Johnson</td>
+                                <td class="px-6 py-4">emma.johnson@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">92%</span>
+                                </td>
+                                <td class="px-6 py-4">A</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU003</td>
+                                <td class="px-6 py-4 font-medium">Michael Brown</td>
+                                <td class="px-6 py-4">michael.brown@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-sm">78%</span>
+                                </td>
+                                <td class="px-6 py-4">B+</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU004</td>
+                                <td class="px-6 py-4 font-medium">Sarah Davis</td>
+                                <td class="px-6 py-4">sarah.davis@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">89%</span>
+                                </td>
+                                <td class="px-6 py-4">A-</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU005</td>
+                                <td class="px-6 py-4 font-medium">David Wilson</td>
+                                <td class="px-6 py-4">david.wilson@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-sm">65%</span>
+                                </td>
+                                <td class="px-6 py-4">C+</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU006</td>
+                                <td class="px-6 py-4 font-medium">Lisa Anderson</td>
+                                <td class="px-6 py-4">lisa.anderson@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">97%</span>
+                                </td>
+                                <td class="px-6 py-4">A+</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU007</td>
+                                <td class="px-6 py-4 font-medium">James Martinez</td>
+                                <td class="px-6 py-4">james.martinez@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-sm">82%</span>
+                                </td>
+                                <td class="px-6 py-4">B</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU008</td>
+                                <td class="px-6 py-4 font-medium">Ashley Taylor</td>
+                                <td class="px-6 py-4">ashley.taylor@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">91%</span>
+                                </td>
+                                <td class="px-6 py-4">A-</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU009</td>
+                                <td class="px-6 py-4 font-medium">Ryan Garcia</td>
+                                <td class="px-6 py-4">ryan.garcia@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-sm">75%</span>
+                                </td>
+                                <td class="px-6 py-4">B-</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4">STU010</td>
+                                <td class="px-6 py-4 font-medium">Olivia Thompson</td>
+                                <td class="px-6 py-4">olivia.thompson@email.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">94%</span>
+                                </td>
+                                <td class="px-6 py-4">A</td>
+                                <td class="px-6 py-4">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Attendance Management -->
+            <div id="teacher-attendance" class="teacher-content hidden p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Mark Attendance</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Select Class</label>
+                                <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                    <option>Grade 10A - Mathematics</option>
+                                    <option>Grade 10B - Mathematics</option>
+                                    <option>Grade 11A - Physics</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Date</label>
+                                <input type="date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <button class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                Load Student List
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Attendance Summary</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span>Total Students</span>
+                                <span class="font-medium">30</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Present Today</span>
+                                <span class="font-medium text-green-600">27</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Absent Today</span>
+                                <span class="font-medium text-red-600">3</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Attendance Rate</span>
+                                <span class="font-medium">90%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Analytics -->
+            <div id="teacher-performance" class="teacher-content hidden p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Class Performance</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span>Average Grade</span>
+                                <span class="font-medium">B+</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Top Performer</span>
+                                <span class="font-medium">Emma Johnson (A)</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Needs Attention</span>
+                                <span class="font-medium">3 students</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Assignment Completion</span>
+                                <span class="font-medium">87%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Recent Assessments</h3>
+                        <div class="space-y-3">
+                            <div class="border-l-4 border-blue-500 pl-4">
+                                <p class="font-medium">Mathematics Quiz</p>
+                                <p class="text-sm text-gray-600">Average: 85% | Completed: 28/30</p>
+                            </div>
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <p class="font-medium">Physics Lab Report</p>
+                                <p class="text-sm text-gray-600">Average: 78% | Completed: 25/30</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher Meetings -->
+            <div id="teacher-meetings" class="teacher-content hidden p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Scheduled Meetings</h3>
+                        <div class="space-y-4">
+                            <div class="border rounded-lg p-4">
+                                <h4 class="font-medium">Parent Meeting - John Smith</h4>
+                                <p class="text-sm text-gray-600">March 15, 2024 - 2:00 PM</p>
+                                <div class="mt-2 space-x-2">
+                                    <button class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                        Start Meeting
+                                    </button>
+                                    <button class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                        Reschedule
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="border rounded-lg p-4">
+                                <h4 class="font-medium">Faculty Meeting</h4>
+                                <p class="text-sm text-gray-600">March 18, 2024 - 3:00 PM</p>
+                                <div class="mt-2">
+                                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                                        Join Meeting
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Create Meeting</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Meeting Type</label>
+                                <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                    <option>Parent Conference</option>
+                                    <option>Student Consultation</option>
+                                    <option>Faculty Meeting</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Participant</label>
+                                <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500" placeholder="Enter name or email">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Date & Time</label>
+                                <input type="datetime-local" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <button class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                Schedule Meeting
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Syllabus Modal -->
+    <div id="syllabusModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="syllabusTitle" class="text-2xl font-bold"></h3>
+                <button onclick="closeSyllabus()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="syllabusContent" class="space-y-4">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentUserType = null;
+
+        function showLoginForm(type) {
+            currentUserType = type;
+            document.getElementById('loginForm').classList.remove('hidden');
+            
+            // Hide both field sets first
+            document.getElementById('studentFields').classList.add('hidden');
+            document.getElementById('teacherFields').classList.add('hidden');
+            
+            // Show appropriate fields based on user type
+            if (type === 'student') {
+                document.getElementById('studentFields').classList.remove('hidden');
+            } else if (type === 'teacher') {
+                document.getElementById('teacherFields').classList.remove('hidden');
+            }
+        }
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            let isValid = username && password;
+            
+            // Additional validation based on user type
+            if (currentUserType === 'student') {
+                const studentClass = document.getElementById('studentClass').value;
+                isValid = isValid && studentClass;
+                
+                if (!isValid) {
+                    alert('Please fill in all required fields including class.');
+                    return;
+                }
+                
+                // Update student info display
+                document.getElementById('displayClass').textContent = studentClass;
+            } else if (currentUserType === 'teacher') {
+                const teacherSubject = document.getElementById('teacherSubject').value;
+                isValid = isValid && teacherSubject;
+                
+                if (!isValid) {
+                    alert('Please fill in all required fields including subject.');
+                    return;
+                }
+            }
+            
+            if (isValid) {
+                currentUser = username;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('userInfo').classList.remove('hidden');
+                document.getElementById('userInfo').classList.add('flex');
+                document.getElementById('welcomeText').textContent = `Welcome, ${username}`;
+                
+                if (currentUserType === 'student') {
+                    document.getElementById('studentDashboard').classList.remove('hidden');
+                } else {
+                    document.getElementById('teacherDashboard').classList.remove('hidden');
+                }
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark');
+            const icon = document.getElementById('darkModeIcon');
+            
+            if (isDark) {
+                html.classList.remove('dark');
+                localStorage.setItem('darkMode', 'false');
+                // Sun icon for light mode
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('darkMode', 'true');
+                // Moon icon for dark mode
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            }
+        }
+
+        // Initialize dark mode on page load
+        function initializeDarkMode() {
+            const savedMode = localStorage.getItem('darkMode');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const shouldBeDark = savedMode === 'true' || (savedMode === null && prefersDark);
+            
+            if (shouldBeDark) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('darkModeIcon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            } else {
+                document.getElementById('darkModeIcon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            currentUserType = null;
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('studentDashboard').classList.add('hidden');
+            document.getElementById('teacherDashboard').classList.add('hidden');
+            document.getElementById('userInfo').classList.add('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('studentFields').classList.add('hidden');
+            document.getElementById('teacherFields').classList.add('hidden');
+            
+            // Clear all form fields
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('studentClass').value = '';
+            document.getElementById('teacherSubject').value = '';
+        }
+
+        function showStudentTab(tabName) {
+            // Hide all student content
+            document.querySelectorAll('.student-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.student-tab').forEach(tab => {
+                tab.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+                tab.classList.add('text-gray-500');
+            });
+            
+            // Show selected content
+            document.getElementById(`student-${tabName}`).classList.remove('hidden');
+            document.getElementById(`student-${tabName}`).classList.add('fade-in');
+            
+            // Activate selected tab
+            event.target.classList.remove('text-gray-500');
+            event.target.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+        }
+
+        function showTeacherTab(tabName) {
+            // Hide all teacher content
+            document.querySelectorAll('.teacher-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.teacher-tab').forEach(tab => {
+                tab.classList.remove('text-green-600', 'border-b-2', 'border-green-600');
+                tab.classList.add('text-gray-500');
+            });
+            
+            // Show selected content
+            document.getElementById(`teacher-${tabName}`).classList.remove('hidden');
+            document.getElementById(`teacher-${tabName}`).classList.add('fade-in');
+            
+            // Activate selected tab
+            event.target.classList.remove('text-gray-500');
+            event.target.classList.add('text-green-600', 'border-b-2', 'border-green-600');
+        }
+
+        function showSyllabus(subject) {
+            const syllabusData = {
+                'Mathematics': {
+                    chapters: [
+                        { name: 'Algebra', status: 'completed', reference: 'Chapter 1-3, Textbook A' },
+                        { name: 'Geometry', status: 'completed', reference: 'Chapter 4-6, Textbook A' },
+                        { name: 'Trigonometry', status: 'in-progress', reference: 'Chapter 7-9, Textbook A' },
+                        { name: 'Calculus', status: 'pending', reference: 'Chapter 10-12, Textbook A' }
+                    ]
+                },
+                'Physics': {
+                    chapters: [
+                        { name: 'Mechanics', status: 'completed', reference: 'Chapter 1-4, Physics Fundamentals' },
+                        { name: 'Thermodynamics', status: 'completed', reference: 'Chapter 5-7, Physics Fundamentals' },
+                        { name: 'Waves', status: 'in-progress', reference: 'Chapter 8-10, Physics Fundamentals' },
+                        { name: 'Electricity', status: 'pending', reference: 'Chapter 11-13, Physics Fundamentals' }
+                    ]
+                },
+                'Chemistry': {
+                    chapters: [
+                        { name: 'Atomic Structure', status: 'completed', reference: 'Chapter 1-2, Modern Chemistry' },
+                        { name: 'Chemical Bonding', status: 'completed', reference: 'Chapter 3-4, Modern Chemistry' },
+                        { name: 'Organic Chemistry', status: 'in-progress', reference: 'Chapter 5-7, Modern Chemistry' },
+                        { name: 'Biochemistry', status: 'pending', reference: 'Chapter 8-10, Modern Chemistry' }
+                    ]
+                }
+            };
+
+            document.getElementById('syllabusTitle').textContent = `${subject} Syllabus`;
+            const content = document.getElementById('syllabusContent');
+            content.innerHTML = '';
+
+            syllabusData[subject].chapters.forEach(chapter => {
+                const statusColor = chapter.status === 'completed' ? 'green' : 
+                                  chapter.status === 'in-progress' ? 'yellow' : 'gray';
+                const statusText = chapter.status === 'completed' ? 'Completed' : 
+                                 chapter.status === 'in-progress' ? 'In Progress' : 'Pending';
+
+                content.innerHTML += `
+                    <div class="border-l-4 border-${statusColor}-500 pl-4 py-2">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-medium">${chapter.name}</h4>
+                            <span class="bg-${statusColor}-100 text-${statusColor}-800 px-2 py-1 rounded-full text-sm">${statusText}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-1">Reference: ${chapter.reference}</p>
+                    </div>
+                `;
+            });
+
+            document.getElementById('syllabusModal').classList.remove('hidden');
+        }
+
+        function closeSyllabus() {
+            document.getElementById('syllabusModal').classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('syllabusModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSyllabus();
+            }
+        });
+
+        // Handle Enter key for login
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('loginForm').classList.contains('hidden')) {
+                login();
+            }
+        });
+
+        // Initialize dark mode when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDarkMode();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97f01c2c37906ed4',t:'MTc1Nzg1NTI3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
